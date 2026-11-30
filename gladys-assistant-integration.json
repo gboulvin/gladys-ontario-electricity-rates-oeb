@@ -3,177 +3,540 @@
   "type": "device",
   "name": "Ontario electricity rates",
   "description": {
-    "en": "TOU / Ultra-Low Overnight / paliers fixés par l'OEB + calendrier des jours fériés ontariens (exigé…",
-    "fr": "Intégration Ontario electricity rates (OEB) pour Gladys Assistant.",
-    "de": "Ontario electricity rates (OEB)-Integration für Gladys Assistant.",
-    "es": "Integración de Ontario electricity rates (OEB) para Gladys Assistant."
+    "en": "Ontario TOU, Ultra-Low Overnight and tiered electricity rates, with the holiday calendar",
+    "fr": "Tarifs d'électricité de l'Ontario (TOU, ULO, paliers) avec calendrier des jours fériés",
+    "de": "Stromtarife Ontarios (TOU, ULO, Stufen) mit Feiertagskalender der Provinz",
+    "es": "Tarifas eléctricas de Ontario (TOU, ULO, escalonada) con calendario de festivos"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-ontario-electricity-rates-oeb:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-ontario-electricity-rates-oeb/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Rates set by the OEB",
+        "fr": "Tarifs fixés par l'OEB",
+        "de": "Vom OEB festgelegte Tarife",
+        "es": "Tarifas fijadas por la OEB"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Prices in cents per kWh, as set by the Ontario Energy Board. The OEB revises them about every 1 November: update them here. The schedules and the holiday calendar are built in.",
+        "fr": "Prix en cents par kWh, fixés par la Commission de l'énergie de l'Ontario (OEB). Elle les révise environ chaque 1er novembre : mettez-les à jour ici. Les plages horaires et les jours fériés sont intégrés.",
+        "de": "Preise in Cent pro kWh, vom Ontario Energy Board (OEB) festgelegt. Sie werden etwa jedes Jahr zum 1. November angepasst: hier aktualisieren. Zeitfenster und Feiertage sind integriert.",
+        "es": "Precios en centavos por kWh, fijados por la Junta de Energía de Ontario (OEB). Los revisa cada 1 de noviembre aproximadamente: actualízalos aquí. Los horarios y los festivos están incluidos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.oeb.ca/consumer-information-and-protection/electricity-rates",
+          "label": {
+            "en": "OEB electricity rates",
+            "fr": "Tarifs d'électricité de l'OEB",
+            "de": "Stromtarife des OEB",
+            "es": "Tarifas eléctricas de la OEB"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
+      "key": "tou_off_peak",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "label": {
+        "en": "TOU off-peak (¢/kWh)",
+        "fr": "TOU heures creuses (¢/kWh)",
+        "de": "TOU Nebenzeit (¢/kWh)",
+        "es": "TOU valle (¢/kWh)"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
-    }
-  ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "default": 9.8,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 9.8",
+        "fr": "ex. 9.8",
+        "de": "z. B. 9.8",
+        "es": "p. ej. 9.8"
+      }
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "tou_mid_peak",
+      "type": "number",
+      "label": {
+        "en": "TOU mid-peak (¢/kWh)",
+        "fr": "TOU intermédiaires (¢/kWh)",
+        "de": "TOU mittlere Zeit (¢/kWh)",
+        "es": "TOU intermedia (¢/kWh)"
+      },
+      "required": false,
+      "default": 15.7,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 15.7",
+        "fr": "ex. 15.7",
+        "de": "z. B. 15.7",
+        "es": "p. ej. 15.7"
+      }
+    },
+    {
+      "key": "tou_on_peak",
+      "type": "number",
+      "label": {
+        "en": "TOU on-peak (¢/kWh)",
+        "fr": "TOU pointe (¢/kWh)",
+        "de": "TOU Spitzenzeit (¢/kWh)",
+        "es": "TOU punta (¢/kWh)"
+      },
+      "required": false,
+      "default": 20.3,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 20.3",
+        "fr": "ex. 20.3",
+        "de": "z. B. 20.3",
+        "es": "p. ej. 20.3"
+      }
+    },
+    {
+      "key": "ulo_ultra_low",
+      "type": "number",
+      "label": {
+        "en": "ULO ultra-low overnight (¢/kWh)",
+        "fr": "ULO ultra-bas la nuit (¢/kWh)",
+        "de": "ULO ultraniedrig nachts (¢/kWh)",
+        "es": "ULO ultra-bajo nocturno (¢/kWh)"
+      },
+      "required": false,
+      "default": 2.8,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 2.8",
+        "fr": "ex. 2.8",
+        "de": "z. B. 2.8",
+        "es": "p. ej. 2.8"
+      }
+    },
+    {
+      "key": "ulo_weekend_off_peak",
+      "type": "number",
+      "label": {
+        "en": "ULO weekend off-peak (¢/kWh)",
+        "fr": "ULO creuses fin de semaine (¢/kWh)",
+        "de": "ULO Wochenend-Nebenzeit (¢/kWh)",
+        "es": "ULO valle fin de semana (¢/kWh)"
+      },
+      "required": false,
+      "default": 9.8,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 9.8",
+        "fr": "ex. 9.8",
+        "de": "z. B. 9.8",
+        "es": "p. ej. 9.8"
+      }
+    },
+    {
+      "key": "ulo_mid_peak",
+      "type": "number",
+      "label": {
+        "en": "ULO mid-peak (¢/kWh)",
+        "fr": "ULO intermédiaires (¢/kWh)",
+        "de": "ULO mittlere Zeit (¢/kWh)",
+        "es": "ULO intermedia (¢/kWh)"
+      },
+      "required": false,
+      "default": 15.7,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 15.7",
+        "fr": "ex. 15.7",
+        "de": "z. B. 15.7",
+        "es": "p. ej. 15.7"
+      }
+    },
+    {
+      "key": "ulo_on_peak",
+      "type": "number",
+      "label": {
+        "en": "ULO on-peak (¢/kWh)",
+        "fr": "ULO pointe (¢/kWh)",
+        "de": "ULO Spitzenzeit (¢/kWh)",
+        "es": "ULO punta (¢/kWh)"
+      },
+      "required": false,
+      "default": 39.1,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 39.1",
+        "fr": "ex. 39.1",
+        "de": "z. B. 39.1",
+        "es": "p. ej. 39.1"
+      }
+    },
+    {
+      "key": "tier_1",
+      "type": "number",
+      "label": {
+        "en": "Tiered, tier 1 (¢/kWh)",
+        "fr": "Paliers, palier 1 (¢/kWh)",
+        "de": "Stufentarif, Stufe 1 (¢/kWh)",
+        "es": "Escalonada, nivel 1 (¢/kWh)"
+      },
+      "required": false,
+      "default": 12,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 12",
+        "fr": "ex. 12",
+        "de": "z. B. 12",
+        "es": "p. ej. 12"
+      }
+    },
+    {
+      "key": "tier_2",
+      "type": "number",
+      "label": {
+        "en": "Tiered, tier 2 (¢/kWh)",
+        "fr": "Paliers, palier 2 (¢/kWh)",
+        "de": "Stufentarif, Stufe 2 (¢/kWh)",
+        "es": "Escalonada, nivel 2 (¢/kWh)"
+      },
+      "required": false,
+      "default": 14.2,
+      "min": 0,
+      "max": 100,
+      "description": {
+        "en": "Price in cents per kWh.",
+        "fr": "Prix en cents par kWh.",
+        "de": "Preis in Cent pro kWh.",
+        "es": "Precio en centavos por kWh."
+      },
+      "placeholder": {
+        "en": "e.g. 14.2",
+        "fr": "ex. 14.2",
+        "de": "z. B. 14.2",
+        "es": "p. ej. 14.2"
+      }
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "rate_period_changed",
+      "label": {
+        "en": "Rate period changed",
+        "fr": "Changement de période tarifaire",
+        "de": "Tarifzeit gewechselt",
+        "es": "Cambio de periodo tarifario"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The period of a rate plan changed (e.g. on-peak starts).",
+        "fr": "La période d'un tarif a changé (ex. début des heures de pointe).",
+        "de": "Die Tarifzeit eines Tarifs hat gewechselt (z. B. Beginn der Spitzenzeit).",
+        "es": "Cambió el periodo de una tarifa (p. ej. empieza la punta)."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "plan",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Rate plan",
+            "fr": "Tarif",
+            "de": "Tarif",
+            "es": "Tarifa"
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "tou",
+              "label": {
+                "en": "Time-of-Use (TOU)",
+                "fr": "Heures de consommation (TOU)",
+                "de": "Zeitvariabel (TOU)",
+                "es": "Tarifa por horas (TOU)"
+              }
+            },
+            {
+              "value": "ulo",
+              "label": {
+                "en": "Ultra-Low Overnight (ULO)",
+                "fr": "Ultra-bas la nuit (ULO)",
+                "de": "Ultraniedrig nachts (ULO)",
+                "es": "Ultra-bajo nocturno (ULO)"
+              }
+            }
+          ]
         },
         {
-          "key": "target",
+          "key": "period",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New period",
+            "fr": "Nouvelle période",
+            "de": "Neue Tarifzeit",
+            "es": "Nuevo periodo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "off_peak",
+              "label": {
+                "en": "Off-peak",
+                "fr": "Heures creuses",
+                "de": "Nebenzeit",
+                "es": "Valle"
+              }
+            },
+            {
+              "value": "mid_peak",
+              "label": {
+                "en": "Mid-peak",
+                "fr": "Heures intermédiaires",
+                "de": "Mittlere Zeit",
+                "es": "Intermedia"
+              }
+            },
+            {
+              "value": "on_peak",
+              "label": {
+                "en": "On-peak",
+                "fr": "Heures de pointe",
+                "de": "Spitzenzeit",
+                "es": "Punta"
+              }
+            },
+            {
+              "value": "ultra_low",
+              "label": {
+                "en": "Ultra-low overnight",
+                "fr": "Ultra-bas la nuit",
+                "de": "Ultraniedrig nachts",
+                "es": "Ultra-bajo nocturno"
+              }
+            },
+            {
+              "value": "weekend_off_peak",
+              "label": {
+                "en": "Weekend off-peak",
+                "fr": "Creuses de fin de semaine",
+                "de": "Wochenend-Nebenzeit",
+                "es": "Valle de fin de semana"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "plan",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Rate plan",
+            "fr": "Tarif",
+            "de": "Tarif",
+            "es": "Tarifa"
+          }
+        },
+        {
+          "key": "period",
+          "type": "string",
+          "label": {
+            "en": "New period",
+            "fr": "Nouvelle période",
+            "de": "Neue Tarifzeit",
+            "es": "Nuevo periodo"
+          }
+        },
+        {
+          "key": "previous_period",
+          "type": "string",
+          "label": {
+            "en": "Previous period",
+            "fr": "Période précédente",
+            "de": "Vorherige Tarifzeit",
+            "es": "Periodo anterior"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price (¢/kWh)",
+            "fr": "Prix (¢/kWh)",
+            "de": "Preis (¢/kWh)",
+            "es": "Precio (¢/kWh)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "get_current_rate",
+      "label": {
+        "en": "Get the current rate",
+        "fr": "Lire le tarif actuel",
+        "de": "Aktuellen Tarif lesen",
+        "es": "Leer la tarifa actual"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Reads the current period and price of a plan, and the next change.",
+        "fr": "Lit la période et le prix actuels d'un tarif, et le prochain changement.",
+        "de": "Liest Tarifzeit und Preis eines Tarifs sowie den nächsten Wechsel.",
+        "es": "Lee el periodo y el precio actuales de una tarifa y el próximo cambio."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
+          "key": "plan",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Rate plan",
+            "fr": "Tarif",
+            "de": "Tarif",
+            "es": "Tarifa"
+          },
+          "required": true,
+          "default": "tou",
+          "options": [
+            {
+              "value": "tou",
+              "label": {
+                "en": "Time-of-Use (TOU)",
+                "fr": "Heures de consommation (TOU)",
+                "de": "Zeitvariabel (TOU)",
+                "es": "Tarifa por horas (TOU)"
+              }
+            },
+            {
+              "value": "ulo",
+              "label": {
+                "en": "Ultra-Low Overnight (ULO)",
+                "fr": "Ultra-bas la nuit (ULO)",
+                "de": "Ultraniedrig nachts (ULO)",
+                "es": "Ultra-bajo nocturno (ULO)"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "period",
+          "type": "string",
+          "label": {
+            "en": "Current period",
+            "fr": "Période actuelle",
+            "de": "Aktuelle Tarifzeit",
+            "es": "Periodo actual"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price (¢/kWh)",
+            "fr": "Prix (¢/kWh)",
+            "de": "Preis (¢/kWh)",
+            "es": "Precio (¢/kWh)"
+          }
+        },
+        {
+          "key": "next_period",
+          "type": "string",
+          "label": {
+            "en": "Next period",
+            "fr": "Prochaine période",
+            "de": "Nächste Tarifzeit",
+            "es": "Próximo periodo"
+          }
+        },
+        {
+          "key": "minutes_until_change",
+          "type": "number",
+          "label": {
+            "en": "Minutes until change",
+            "fr": "Minutes avant le changement",
+            "de": "Minuten bis zum Wechsel",
+            "es": "Minutos hasta el cambio"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "rates_status",
+      "label": {
+        "en": "Ontario rates",
+        "fr": "Tarifs de l'Ontario",
+        "de": "Tarife Ontario",
+        "es": "Tarifas de Ontario"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Current TOU and ULO prices and periods, and the next change.",
+        "fr": "Prix et périodes TOU et ULO actuels, et prochain changement.",
+        "de": "Aktuelle TOU- und ULO-Preise und -Zeiten sowie der nächste Wechsel.",
+        "es": "Precios y periodos TOU y ULO actuales, y el próximo cambio."
+      },
+      "icon": "zap"
     }
-  ]
+  ],
+  "countries": ["CA"]
 }

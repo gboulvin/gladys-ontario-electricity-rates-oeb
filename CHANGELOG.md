@@ -13,5 +13,12 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Ontario electricity rates integration, created from the Gladys JavaScript template.
+- Time-of-Use, Ultra-Low Overnight and Tiered OEB prices and periods, computed locally with the Ontario holiday calendar, published every minute on one device; the prices are editable in the configuration.
+- Scene trigger `rate_period_changed`, scene action `get_current_rate` and the `rates_status` dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish; cover image; `countries: ["CA"]`.
+
+### Removed
+
+- The template demo devices (weather station, plug, light, switch, motion sensor, camera), their actions, scene entries and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-ontario-electricity-rates-oeb/commits/main
